@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login Security Auditor</title><link rel="stylesheet" href="/style.css"></head>
+<body><main class="shell">
+<header><div class="mark">LS</div><div><p class="eyebrow">SECURITY TOOLKIT / PASSIVE MODE</p><h1>Login Security Auditor</h1><p class="muted">Аудит страницы авторизации без попыток входа и подбора паролей.</p></div><span class="status">● готов</span></header>
+<section class="panel"><div class="section-title"><div><p class="eyebrow">НОВАЯ ПРОВЕРКА</p><h2>Целевая страница</h2></div><span class="tag">GET only</span></div>
+<form id="auditForm"><label for="url">URL страницы входа</label><input id="url" type="url" required value="http://217.150.79.45:48481/login" placeholder="https://example.com/login">
+<p class="hint">Один GET-запрос: анализ HTML и HTTP-заголовков. Форма входа не отправляется.</p>
+<button id="run" type="submit">Запустить пассивный аудит <span>→</span></button><p id="error" class="error" role="alert"></p></form></section>
+<section id="result" class="panel hidden"></section>
+<section class="panel"><div class="section-title"><div><p class="eyebrow">ИСТОРИЯ</p><h2>Последние проверки</h2></div><span class="tag">в памяти процесса</span></div><div id="history" class="empty">Проверок пока нет.</div></section>
+<footer>Проверяйте только системы, на аудит которых у вас есть разрешение. История очищается при перезапуске.</footer>
+</main><script src="/app.js"></script></body></html>
