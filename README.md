@@ -2,19 +2,37 @@
 
 Пассивный анализ страницы входа. Сервис выполняет один HTTP GET к явно разрешённому origin, анализирует HTML формы и заголовки ответа. Он **не отправляет форму входа**, не проверяет пары логин/пароль и не подбирает пароли.
 
-## Требования
-- Node.js 20+
+## Требования и запуск
 
-## Запуск
+Node.js 20+.
+
 ```bash
 npm install
 cp .env.example .env
-# В .env укажите точный origin тестовой системы
-npm start
 ```
-Откройте http://localhost:3000.
+
+Задайте в `.env`:
+- `AUDIT_USER` — имя пользователя панели (по умолчанию `admin`);
+- `AUDIT_PASSWORD` — длинный уникальный пароль;
+- `ALLOWED_TARGETS` — точные origin, к которым разрешены GET-проверки.
+
+Затем запустите `npm start` и откройте http://localhost:3000. Если `AUDIT_PASSWORD` не задан, приложение закрывает все маршруты ответом HTTP 503 (fail-closed).
+
+## Render
+
+Создайте Node Web Service из этого репозитория:
+- Build Command: `npm install`
+- Start Command: `npm start`
+- Region: Singapore (для пользователей в Азии)
+- Environment:
+  - `AUDIT_USER=admin`
+  - `AUDIT_PASSWORD` — задайте самостоятельно в Render Dashboard, не публикуйте его в Git или чате.
+  - `ALLOWED_TARGETS=http://217.150.79.45:48481` — только если у вас есть разрешение на аудит этого сервера.
+
+**Не открывайте приложение до установки AUDIT_PASSWORD.** Пока пароль не задан, все маршруты возвращают 503. После добавления секрета Render должен выполнить deploy.
 
 ## Разрешённые цели
+
 В `ALLOWED_TARGETS` перечисляются origin, на проверку которых есть разрешение. Пример:
 ```
 ALLOWED_TARGETS=https://staging.example.com,http://localhost:8080
@@ -22,6 +40,7 @@ ALLOWED_TARGETS=https://staging.example.com,http://localhost:8080
 Путь страницы задаётся в интерфейсе. Origin вне списка блокируется; перенаправления автоматически не выполняются; непубличные IP блокируются, кроме localhost для локальной разработки.
 
 ## Проверки
+
 - HTTPS для страницы;
 - HSTS, CSP, X-Frame-Options / frame-ancestors, X-Content-Type-Options;
 - атрибуты Set-Cookie: HttpOnly, Secure, SameSite;
@@ -30,11 +49,9 @@ ALLOWED_TARGETS=https://staging.example.com,http://localhost:8080
 Это эвристический пассивный аудит. Он не доказывает отсутствие или наличие уязвимости. Проверка rate limiting, блокировки учётных записей и серверной валидации требует отдельной согласованной процедуры и анализа серверных журналов.
 
 ## Ограничения
+
+- HTTP Basic Auth для всей панели и API;
 - 5 запусков в минуту на IP клиента;
 - таймаут запроса 10 секунд;
 - анализируется не более 1 МБ HTML;
-- история хранится в памяти и очищается при перезапуске;
-- для публичного размещения добавьте аутентификацию и постоянное хранилище.
-
-## Render
-Создайте Web Service из репозитория. Build Command: `npm install`; Start Command: `npm start`. Добавьте `ALLOWED_TARGETS` в Environment только для согласованных origin.
+- история хранится в памяти и очищается при перезапуске.
