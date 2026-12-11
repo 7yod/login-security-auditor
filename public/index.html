@@ -3,12 +3,26 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Login Security Auditor</title><link rel="stylesheet" href="/style.css"></head>
 <body><main class="shell">
-<header><div class="mark">LS</div><div><p class="eyebrow">SECURITY TOOLKIT / PASSIVE MODE</p><h1>Login Security Auditor</h1><p class="muted">Аудит страницы авторизации без попыток входа и подбора паролей.</p></div><span class="status">● готов</span></header>
-<section class="panel"><div class="section-title"><div><p class="eyebrow">НОВАЯ ПРОВЕРКА</p><h2>Целевая страница</h2></div><span class="tag">GET only</span></div>
-<form id="auditForm"><label for="url">URL страницы входа</label><input id="url" type="url" required value="http://217.150.79.45:48481/login" placeholder="https://example.com/login">
-<p class="hint">Один GET-запрос: анализ HTML и HTTP-заголовков. Форма входа не отправляется.</p>
-<button id="run" type="submit">Запустить пассивный аудит <span>→</span></button><p id="error" class="error" role="alert"></p></form></section>
+<header><div class="mark">LS</div><div><p class="eyebrow">SECURITY TOOLKIT / AUTH TEST MODE</p><h1>Login Security Auditor</h1><p class="muted">Пассивный аудит и контролируемая проверка формы авторизации.</p></div><span class="status">● готов</span></header>
+<section class="panel"><div class="section-title"><div><p class="eyebrow">ШАГ 1</p><h2>Целевая страница</h2></div><span class="tag">allowlist</span></div>
+<label for="url">URL страницы входа</label><input id="url" type="url" required value="http://217.150.79.45:48481/login" placeholder="https://example.com/login">
+<p class="hint">Разрешён только origin из ALLOWED_TARGETS. Внешние перенаправления не выполняются.</p>
+</section>
+<section class="panel"><div class="section-title"><div><p class="eyebrow">ШАГ 2</p><h2>Проверка известных учётных данных</h2></div><span class="tag">1 POST</span></div>
+<p class="hint">Отправляет одну пару в найденную POST-форму. Пароль не сохраняется в истории и не выводится в результат.</p>
+<label for="email">Тестовый email</label><input id="email" type="email" autocomplete="username" value="1@m.ru">
+<label for="password" style="margin-top:14px">Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Введите тестовый пароль">
+<button id="checkLogin" type="button">Проверить одну пару →</button><p id="loginError" class="error" role="alert"></p><div id="loginResult" class="result-box hidden"></div>
+</section>
+<section class="panel"><div class="section-title"><div><p class="eyebrow">ШАГ 3</p><h2>Защита от повторных попыток</h2></div><span class="tag">до 3 запросов</span></div>
+<p class="hint">Отправляет не более трёх одинаковых заведомо неверных тестовых значений с паузой 2 секунды. Не перебирает пароли и останавливается при блокировке, ограничении частоты или серверной ошибке.</p>
+<label for="protectionEmail">Email тестовой учётной записи</label><input id="protectionEmail" type="email" value="1@m.ru">
+<button id="checkProtection" type="button">Проверить защиту →</button><p id="protectionError" class="error" role="alert"></p><div id="protectionResult" class="result-box hidden"></div>
+</section>
+<section class="panel"><div class="section-title"><div><p class="eyebrow">ПАССИВНЫЙ АНАЛИЗ</p><h2>Заголовки и HTML-форма</h2></div><span class="tag">GET only</span></div>
+<p class="hint">Проверяет HTTPS, security headers, cookie flags, наличие password-поля и CSRF-подобного hidden-поля.</p>
+<button id="runAudit" type="button">Запустить пассивный аудит →</button><p id="auditError" class="error" role="alert"></p></section>
 <section id="result" class="panel hidden"></section>
 <section class="panel"><div class="section-title"><div><p class="eyebrow">ИСТОРИЯ</p><h2>Последние проверки</h2></div><span class="tag">в памяти процесса</span></div><div id="history" class="empty">Проверок пока нет.</div></section>
-<footer>Проверяйте только системы, на аудит которых у вас есть разрешение. История очищается при перезапуске.</footer>
+<footer>Используйте только на своём тестовом стенде. Неуспешные тестовые входы могут повлиять на блокировку учётной записи. История очищается при перезапуске.</footer>
 </main><script src="/app.js"></script></body></html>
