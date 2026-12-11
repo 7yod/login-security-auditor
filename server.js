@@ -40,7 +40,7 @@ app.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
   return res.status(401).send("Требуется авторизация.");
 });
-app.use(express.static("public", { fallthrough: false }));
+app.use(express.static("public"));
 
 const PORT = Number(process.env.PORT || 3000);
 const ALLOWED_ORIGINS = new Set((process.env.ALLOWED_TARGETS || "http://localhost:3000")
