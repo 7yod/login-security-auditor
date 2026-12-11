@@ -10,36 +10,6 @@ app.set("trust proxy", 1);
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "20kb" }));
 
-// Fail closed: the public panel is unavailable until AUDIT_PASSWORD is set.
-const AUDIT_USER = process.env.AUDIT_USER || "admin";
-const AUDIT_PASSWORD = process.env.AUDIT_PASSWORD || "";
-function safeEqual(a, b) {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && crypto.timingSafeEqual(left, right);
-}
-app.use((req, res, next) => {
-  if (!AUDIT_PASSWORD) {
-    res.set("Cache-Control", "no-store");
-    return res.status(503).send("Панель отключена: задайте AUDIT_PASSWORD в переменных окружения.");
-  }
-  const header = req.get("authorization") || "";
-  const match = header.match(/^Basic\\s+([A-Za-z0-9+/=]+)$/i);
-  if (match) {
-    try {
-      const decoded = Buffer.from(match[1], "base64").toString("utf8");
-      const separator = decoded.indexOf(":");
-      if (separator >= 0) {
-        const username = decoded.slice(0, separator);
-        const password = decoded.slice(separator + 1);
-        if (safeEqual(username, AUDIT_USER) && safeEqual(password, AUDIT_PASSWORD)) return next();
-      }
-    } catch {}
-  }
-  res.set("WWW-Authenticate", 'Basic realm="Login Security Auditor", charset="UTF-8"');
-  res.set("Cache-Control", "no-store");
-  return res.status(401).send("Требуется авторизация.");
-});
 app.use(express.static("public"));
 
 const PORT = Number(process.env.PORT || 3000);
